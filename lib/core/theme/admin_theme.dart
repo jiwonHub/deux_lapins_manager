@@ -27,8 +27,8 @@ abstract final class AdminTheme {
     return base.copyWith(
       dividerColor: line,
       splashFactory: NoSplash.splashFactory,
-      highlightColor: Colors.transparent,
-      hoverColor: Colors.transparent,
+      highlightColor: soft.withValues(alpha: 0.65),
+      hoverColor: soft,
       textTheme: base.textTheme.copyWith(
         displayLarge: AdminTypography.serif(fontSize: 66, height: 0.92),
         displayMedium: AdminTypography.serif(fontSize: 52, height: 0.95),

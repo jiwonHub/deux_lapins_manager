@@ -1,5 +1,15 @@
 {
   "projects": {
     "default": "duex-lapins-manager"
-  }
+  },
+  "targets": {
+    "duex-lapins-manager": {
+      "hosting": {
+        "manager": [
+          "deux-lapins-manager"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

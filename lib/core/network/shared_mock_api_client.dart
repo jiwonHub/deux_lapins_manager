@@ -42,7 +42,7 @@ class SharedMockApiClient {
       }
 
       final streamed = await _client.send(request).timeout(
-        const Duration(seconds: 10),
+        const Duration(seconds: 90),
       );
 
       final response = await http.Response.fromStream(streamed);
