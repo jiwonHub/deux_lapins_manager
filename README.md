@@ -1,4 +1,4 @@
-# DUEX LAPINS MANAGER
+# Deux Lapins MANAGER
 
 Flutter Web-only administration draft.
 

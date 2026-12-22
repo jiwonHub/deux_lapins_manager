@@ -1,11 +1,11 @@
 {
-  "name": "DUEX LAPINS MANAGER",
+  "name": "Deux Lapins MANAGER",
   "short_name": "DL MANAGER",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#F3F0E9",
   "theme_color": "#F3F0E9",
-  "description": "DUEX LAPINS manager console",
+  "description": "Deux Lapins manager console",
   "orientation": "landscape-primary",
   "prefer_related_applications": false,
   "icons": [

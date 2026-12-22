@@ -19,5 +19,5 @@ Future<void> main() async {
 
   await FirebaseAuth.instance.signOut();
 
-  runApp(const ProviderScope(child: DuexLapinsAdminApp()));
+  runApp(const ProviderScope(child: DeuxLapinsAdminApp()));
 }
