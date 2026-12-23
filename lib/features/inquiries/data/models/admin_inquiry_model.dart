@@ -30,7 +30,7 @@ class AdminInquiryModel {
     return AdminInquiry(
       id: (data['id'] as int).toString(),
       customerId: userId,
-      customerName: '회원 #$userId',
+      customerName: json['authorName'] as String,
       type: type,
       title: data['title'] as String,
       isSecret: (data['isSecret'] ?? data['secret']) != false,
@@ -38,7 +38,7 @@ class AdminInquiryModel {
       status: status,
       createdAt: DateTime.parse(data['createdAt'] as String).toLocal(),
       productId: productId,
-      productName: productId == null ? null : '상품 #$productId',
+      productName: data['productName'] as String?,
       answer: data['answer'] as String? ?? '',
       answeredAt: answeredAt == null
           ? null
