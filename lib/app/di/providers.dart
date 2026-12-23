@@ -24,10 +24,13 @@ import 'package:deux_lapins_manager/features/products/data/repositories/admin_pr
 import 'package:deux_lapins_manager/features/products/domain/repositories/admin_product_variant_repository.dart';
 import 'package:deux_lapins_manager/features/customers/data/repositories/admin_customer_repository_impl.dart';
 import 'package:deux_lapins_manager/features/customers/domain/repositories/admin_customer_repository.dart';
-import 'package:deux_lapins_manager/legacy/mock/admin_mock_repository.dart';
-import 'package:deux_lapins_manager/shared/domain/repositories/admin_repository.dart';
+import 'package:deux_lapins_manager/features/claims/domain/repositories/admin_claim_repository.dart';
+import 'package:deux_lapins_manager/features/store_settings/domain/repositories/admin_store_settings_repository.dart';
+import 'package:deux_lapins_manager/features/store_settings/data/repositories/admin_store_settings_repository_impl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+
+import '../../features/claims/data/repositories/admin_claim_repository_impl.dart';
 
 final adminApiClientProvider = Provider<AdminApiClient>((ref) {
   final client = AdminApiClient(
@@ -112,10 +115,19 @@ Provider<AdminJournalRepository>((ref) {
   );
 });
 
-final adminRepositoryProvider = Provider<AdminRepository>(
-      (ref) => AdminMockRepository(),
-);
+final adminClaimRepositoryProvider =
+Provider<AdminClaimRepository>((ref) {
+  return AdminClaimRepositoryImpl(
+    ref.watch(adminApiClientProvider),
+  );
+});
 
+final adminStoreSettingsRepositoryProvider =
+Provider<AdminStoreSettingsRepository>((ref) {
+  return AdminStoreSettingsRepositoryImpl(
+    ref.watch(adminApiClientProvider),
+  );
+});
 final adminCategoryRepositoryProvider =
 Provider<AdminCategoryRepository>((ref) {
   return AdminCategoryRepositoryImpl(

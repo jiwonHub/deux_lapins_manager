@@ -107,7 +107,7 @@ class ClaimsViewModel extends Notifier<ClaimsState> {
   @override
   ClaimsState build() {
     Future<void>.microtask(refresh);
-    return ClaimsState(all: ref.read(adminRepositoryProvider).getClaims());
+    return const ClaimsState(all: []);
   }
 
   void selectType(AdminClaimType? type) {
@@ -156,39 +156,73 @@ class ClaimsViewModel extends Notifier<ClaimsState> {
       throw StateError('다른 클레임 요청이 진행 중입니다.');
     }
 
+    final previous = state.all.firstWhere(
+          (item) => item.id == claim.id,
+      orElse: () => throw StateError('클레임을 찾을 수 없습니다.'),
+    );
+
     state = state.copyWith(saving: true, clearError: true);
-    final repository = ref.read(adminRepositoryProvider);
+
+    final repository = ref.read(adminClaimRepositoryProvider);
 
     try {
-      await repository.saveClaimApi(claim);
+      final saved = await repository.update(
+        previous: previous,
+        claim: claim,
+      );
+
+      state = state.copyWith(
+        all: state.all.map((item) {
+          return item.id == saved.id ? saved : item;
+        }).toList(),
+      );
+
+      ref.invalidate(dashboardViewModelProvider);
     } catch (error) {
-      state = state.copyWith(saving: false, errorMessage: '$error');
+      state = state.copyWith(
+        saving: false,
+        errorMessage: '$error',
+      );
       rethrow;
     }
 
-    state = state.copyWith(all: repository.getClaims());
-    ref.invalidate(dashboardViewModelProvider);
-
     try {
-      final claims = await repository.fetchClaimsApi();
-      state = state.copyWith(all: claims, saving: false);
+      final claims = await repository.fetchAll();
+
+      state = state.copyWith(
+        all: claims,
+        saving: false,
+      );
     } catch (error) {
       state = state.copyWith(
-        all: repository.getClaims(),
         saving: false,
-        errorMessage: '클레임 변경은 완료됐지만 목록 갱신에 실패했습니다: $error',
+        errorMessage: '클레임은 변경됐지만 목록 갱신에 실패했습니다: $error',
       );
     }
   }
 
   Future<void> refresh() async {
     if (state.saving || state.loading) return;
-    state = state.copyWith(loading: true, clearError: true);
+
+    state = state.copyWith(
+      loading: true,
+      clearError: true,
+    );
+
     try {
-      final claims = await ref.read(adminRepositoryProvider).fetchClaimsApi();
-      state = state.copyWith(all: claims, loading: false);
+      final claims = await ref
+          .read(adminClaimRepositoryProvider)
+          .fetchAll();
+
+      state = state.copyWith(
+        all: claims,
+        loading: false,
+      );
     } catch (error) {
-      state = state.copyWith(loading: false, errorMessage: '$error');
+      state = state.copyWith(
+        loading: false,
+        errorMessage: '$error',
+      );
     }
   }
 }

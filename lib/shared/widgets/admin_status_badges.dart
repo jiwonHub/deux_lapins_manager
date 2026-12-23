@@ -3,7 +3,7 @@ import 'package:deux_lapins_manager/shared/widgets/status_badge.dart';
 import 'package:deux_lapins_manager/features/claims/domain/models/admin_claim.dart';
 import 'package:deux_lapins_manager/features/home/domain/models/admin_home_content.dart';
 import 'package:deux_lapins_manager/features/inquiries/domain/models/admin_inquiry.dart';
-import 'package:deux_lapins_manager/features/orders/domain/models/admin_order.dart';
+import 'package:deux_lapins_manager/features/orders/domain/models/admin_order_record.dart';
 import 'package:deux_lapins_manager/features/products/domain/models/admin_product.dart';
 import 'package:flutter/material.dart';
 
@@ -70,29 +70,29 @@ StatusBadge stockStatusBadge({
   );
 }
 
-StatusBadge orderPaymentStatusBadge(AdminPaymentStatus status) {
+StatusBadge orderPaymentStatusBadge(String status) {
   return StatusBadge(
-    text: status.label,
+    text: OrderLabels.payment(status),
     tone: switch (status) {
-      AdminPaymentStatus.pending => StatusBadgeTone.warning,
-      AdminPaymentStatus.paid => StatusBadgeTone.success,
-      AdminPaymentStatus.refunded => StatusBadgeTone.info,
-      AdminPaymentStatus.partialRefunded => StatusBadgeTone.purple,
+      'pending' => StatusBadgeTone.warning,
+      'paid' => StatusBadgeTone.success,
+      'refunded' => StatusBadgeTone.info,
+      'cancelled' => StatusBadgeTone.danger,
+      _ => StatusBadgeTone.neutral,
     },
   );
 }
 
-StatusBadge orderStatusBadge(AdminOrderStatus status) {
+StatusBadge orderStatusBadge(String status) {
   return StatusBadge(
-    text: status.label,
+    text: OrderLabels.order(status),
     tone: switch (status) {
-      AdminOrderStatus.newOrder => StatusBadgeTone.strong,
-      AdminOrderStatus.paid => StatusBadgeTone.info,
-      AdminOrderStatus.preparing => StatusBadgeTone.warning,
-      AdminOrderStatus.shipped => StatusBadgeTone.purple,
-      AdminOrderStatus.delivered => StatusBadgeTone.success,
-      AdminOrderStatus.cancelled => StatusBadgeTone.danger,
-      AdminOrderStatus.exchangeReturn => StatusBadgeTone.danger,
+      'ordered' => StatusBadgeTone.strong,
+      'preparing' => StatusBadgeTone.warning,
+      'partially_shipped' || 'shipped' => StatusBadgeTone.purple,
+      'delivered' || 'confirmed' => StatusBadgeTone.success,
+      'cancelled' => StatusBadgeTone.danger,
+      _ => StatusBadgeTone.neutral,
     },
   );
 }
@@ -123,9 +123,9 @@ StatusBadge claimPickupStatusBadge(AdminPickupStatus status) {
     text: status.label,
     tone: switch (status) {
       AdminPickupStatus.notRequired => StatusBadgeTone.neutral,
-      AdminPickupStatus.waiting => StatusBadgeTone.warning,
       AdminPickupStatus.requested => StatusBadgeTone.info,
-      AdminPickupStatus.collected => StatusBadgeTone.success,
+      AdminPickupStatus.collected => StatusBadgeTone.info,
+      AdminPickupStatus.completed => StatusBadgeTone.success,
     },
   );
 }
@@ -135,7 +135,6 @@ StatusBadge claimProcessStatusBadge(AdminClaimProcessStatus status) {
     text: status.label,
     tone: switch (status) {
       AdminClaimProcessStatus.requested => StatusBadgeTone.info,
-      AdminClaimProcessStatus.processing => StatusBadgeTone.warning,
       AdminClaimProcessStatus.approved => StatusBadgeTone.teal,
       AdminClaimProcessStatus.rejected => StatusBadgeTone.danger,
       AdminClaimProcessStatus.completed => StatusBadgeTone.success,

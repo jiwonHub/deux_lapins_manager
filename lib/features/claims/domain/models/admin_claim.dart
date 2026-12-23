@@ -14,23 +14,22 @@ extension AdminClaimTypeLabel on AdminClaimType {
 
 enum AdminPickupStatus {
   notRequired,
-  waiting,
   requested,
   collected,
+  completed,
 }
 
 extension AdminPickupStatusLabel on AdminPickupStatus {
   String get label => switch (this) {
-        AdminPickupStatus.notRequired => '회수 없음',
-        AdminPickupStatus.waiting => '회수 대기',
-        AdminPickupStatus.requested => '회수 접수',
-        AdminPickupStatus.collected => '회수 완료',
-      };
+    AdminPickupStatus.notRequired => '미설정',
+    AdminPickupStatus.requested => '회수 접수',
+    AdminPickupStatus.collected => '회수됨',
+    AdminPickupStatus.completed => '회수 완료',
+  };
 }
 
 enum AdminClaimProcessStatus {
   requested,
-  processing,
   approved,
   rejected,
   completed,
@@ -39,7 +38,6 @@ enum AdminClaimProcessStatus {
 extension AdminClaimProcessStatusLabel on AdminClaimProcessStatus {
   String get label => switch (this) {
         AdminClaimProcessStatus.requested => '신청',
-        AdminClaimProcessStatus.processing => '처리중',
         AdminClaimProcessStatus.approved => '승인',
         AdminClaimProcessStatus.rejected => '거절',
         AdminClaimProcessStatus.completed => '완료',

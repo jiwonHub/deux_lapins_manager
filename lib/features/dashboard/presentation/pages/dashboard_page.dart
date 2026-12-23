@@ -5,8 +5,7 @@ import 'package:deux_lapins_manager/shared/widgets/metric_card.dart';
 import 'package:deux_lapins_manager/shared/widgets/page_heading.dart';
 import 'package:deux_lapins_manager/shared/widgets/admin_status_badges.dart';
 import 'package:deux_lapins_manager/features/inquiries/domain/models/admin_inquiry.dart';
-import 'package:deux_lapins_manager/features/orders/domain/models/admin_order.dart';
-import 'package:deux_lapins_manager/features/products/domain/models/admin_product.dart';
+import 'package:deux_lapins_manager/features/orders/domain/models/admin_order_record.dart';
 import 'package:deux_lapins_manager/features/dashboard/presentation/viewmodels/dashboard_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,9 +89,9 @@ class DashboardPage extends ConsumerWidget {
         ),
         MetricCard(
           index: '02.',
-          label: '오늘 매출',
+          label: '오늘 결제완료 주문금액',
           value: formatWon(state.todaySales),
-          caption: '결제완료·미환불 주문',
+          caption: '오늘 접수된 결제완료·미취소 주문',
           compact: true,
         ),
         MetricCard(
@@ -253,7 +252,7 @@ class DashboardPage extends ConsumerWidget {
     );
   }
 
-  Widget _compactOrders(List<AdminOrder> orders) {
+  Widget _compactOrders(List<AdminOrderRecord> orders) {
     if (orders.isEmpty) {
       return _empty('최근 주문이 없습니다.');
     }
@@ -274,7 +273,7 @@ class DashboardPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      order.id,
+                      order.orderNumber,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AdminTypography.body(
@@ -285,7 +284,7 @@ class DashboardPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${order.customerName} · ${formatWon(order.amount)}',
+                      '${order.customerName} · ${formatWon(order.totalAmount)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AdminTypography.body(
@@ -298,7 +297,7 @@ class DashboardPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              orderStatusBadge(order.status),
+              orderStatusBadge(order.orderStatus),
             ],
           ),
         );
@@ -359,7 +358,7 @@ class DashboardPage extends ConsumerWidget {
     );
   }
 
-  Widget _compactStock(List<AdminProduct> products) {
+  Widget _compactStock(List<DashboardStockItem> products) {
     if (products.isEmpty) {
       return _empty('재고 부족 상품이 없습니다.');
     }
@@ -391,7 +390,7 @@ class DashboardPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${product.sku} · ${product.line.label}',
+                      '${product.sku} · ${product.lineLabel}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AdminTypography.body(
@@ -406,7 +405,7 @@ class DashboardPage extends ConsumerWidget {
               const SizedBox(width: 10),
               stockQuantityBadge(
                 quantity: product.stock,
-                isLowStock: product.lowStockOptionCount > 0,
+                isLowStock: true,
               ),
             ],
           ),

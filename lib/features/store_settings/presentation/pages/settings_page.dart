@@ -48,7 +48,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     if (_loaded) return;
     _loaded = true;
     _shippingFee.text = '${settings.shippingFee}';
-    _freeShipping.text = '${settings.freeShippingThreshold}';
+    _freeShipping.text =
+        settings.freeShippingThreshold?.toString() ?? '';
     _carrier.text = settings.carrier;
     _origin.text = settings.originAddress;
     _returnAddress.text = settings.returnAddress;
@@ -82,7 +83,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       );
     }
 
-    _load(settingsState.settings);
+    _load(settingsState.settings!);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 34, 32, 70),
@@ -124,7 +125,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     controller: _freeShipping,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(labelText: '무료배송 기준'),
+                    decoration: const InputDecoration(
+                      labelText: '무료배송 기준',
+                      helperText: '비워두면 무료배송 기준 없음',
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
@@ -212,9 +216,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _save() async {
+    final current = ref.read(settingsViewModelProvider).settings;
+
+    if (current == null) return;
+
     final fee = int.tryParse(_shippingFee.text);
-    final threshold = int.tryParse(_freeShipping.text);
-    if (fee == null || threshold == null || fee < 0 || threshold < 0) {
+    final thresholdText = _freeShipping.text.trim();
+    final threshold = int.tryParse(thresholdText);
+
+    if (fee == null ||
+        fee < 0 ||
+        (thresholdText.isNotEmpty &&
+            (threshold == null || threshold < 0))) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('배송비와 무료배송 기준을 확인해주세요.')),
       );
@@ -223,6 +236,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final settings = AdminStoreSettings(
       shippingFee: fee,
       freeShippingThreshold: threshold,
+      jejuExtraFee: current.jejuExtraFee,
+      islandExtraFee: current.islandExtraFee,
       carrier: _carrier.text.trim(),
       originAddress: _origin.text.trim(),
       returnAddress: _returnAddress.text.trim(),

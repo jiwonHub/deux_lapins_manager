@@ -98,7 +98,7 @@ class ClaimsPage extends ConsumerWidget {
                           dataRowMaxHeight: 72,
                           columns: const [
                             DataColumn(label: Text('구분')),
-                            DataColumn(label: Text('주문번호')),
+                            DataColumn(label: Text('주문 ID')),
                             DataColumn(label: Text('구매자')),
                             DataColumn(label: Text('신청 사유')),
                             DataColumn(label: Text('신청일')),
@@ -114,7 +114,11 @@ class ClaimsPage extends ConsumerWidget {
                                   claimTypeBadge(claim.type),
                                 ),
                                 DataCell(Text(claim.orderId)),
-                                DataCell(Text(claim.customerName)),
+                                DataCell(Text(
+                                  claim.customerName.isEmpty
+                                      ? '미제공'
+                                      : claim.customerName,
+                                )),
                                 DataCell(
                                   SizedBox(
                                     width: 220,
@@ -223,6 +227,9 @@ class ClaimsPage extends ConsumerWidget {
                     value: pickup,
                     decoration: const InputDecoration(labelText: '회수 여부'),
                     items: AdminPickupStatus.values
+                        .where((value) =>
+                    value != AdminPickupStatus.notRequired ||
+                        claim.pickupStatus == AdminPickupStatus.notRequired)
                         .map(
                           (value) => DropdownMenuItem(
                             value: value,
@@ -255,6 +262,9 @@ class ClaimsPage extends ConsumerWidget {
                     value: refund,
                     decoration: const InputDecoration(labelText: '환불 상태'),
                     items: AdminRefundStatus.values
+                        .where((value) =>
+                    value != AdminRefundStatus.none ||
+                        claim.refundStatus == AdminRefundStatus.none)
                         .map(
                           (value) => DropdownMenuItem(
                             value: value,

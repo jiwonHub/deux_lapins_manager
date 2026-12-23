@@ -2,6 +2,8 @@ class AdminStoreSettings {
   const AdminStoreSettings({
     required this.shippingFee,
     required this.freeShippingThreshold,
+    required this.jejuExtraFee,
+    required this.islandExtraFee,
     required this.carrier,
     required this.originAddress,
     required this.returnAddress,
@@ -12,7 +14,9 @@ class AdminStoreSettings {
   });
 
   final int shippingFee;
-  final int freeShippingThreshold;
+  final int? freeShippingThreshold;
+  final int jejuExtraFee;
+  final int islandExtraFee;
   final String carrier;
   final String originAddress;
   final String returnAddress;
@@ -24,6 +28,9 @@ class AdminStoreSettings {
   AdminStoreSettings copyWith({
     int? shippingFee,
     int? freeShippingThreshold,
+    bool clearFreeShippingThreshold = false,
+    int? jejuExtraFee,
+    int? islandExtraFee,
     String? carrier,
     String? originAddress,
     String? returnAddress,
@@ -34,8 +41,11 @@ class AdminStoreSettings {
   }) {
     return AdminStoreSettings(
       shippingFee: shippingFee ?? this.shippingFee,
-      freeShippingThreshold:
-          freeShippingThreshold ?? this.freeShippingThreshold,
+      freeShippingThreshold: clearFreeShippingThreshold
+          ? null
+          : freeShippingThreshold ?? this.freeShippingThreshold,
+      jejuExtraFee: jejuExtraFee ?? this.jejuExtraFee,
+      islandExtraFee: islandExtraFee ?? this.islandExtraFee,
       carrier: carrier ?? this.carrier,
       originAddress: originAddress ?? this.originAddress,
       returnAddress: returnAddress ?? this.returnAddress,

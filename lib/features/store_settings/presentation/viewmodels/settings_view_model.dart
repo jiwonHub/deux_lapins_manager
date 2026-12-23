@@ -4,14 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SettingsState {
   const SettingsState({
-    required this.settings,
+    this.settings,
     this.loading = false,
     this.saving = false,
     this.loaded = false,
     this.errorMessage,
   });
 
-  final AdminStoreSettings settings;
+  final AdminStoreSettings? settings;
   final bool loading;
   final bool saving;
   final bool loaded;
@@ -40,14 +40,16 @@ class SettingsViewModel extends Notifier<SettingsState> {
   @override
   SettingsState build() {
     Future<void>.microtask(refresh);
-    return SettingsState(settings: ref.read(adminRepositoryProvider).getSettings());
+    return const SettingsState();
   }
 
   Future<void> refresh() async {
     if (state.loading || state.saving) return;
     state = state.copyWith(loading: true, clearError: true);
     try {
-      final settings = await ref.read(adminRepositoryProvider).fetchSettingsApi();
+      final settings = await ref
+          .read(adminStoreSettingsRepositoryProvider)
+          .fetch();
       state = state.copyWith(
         settings: settings,
         loading: false,
@@ -64,7 +66,9 @@ class SettingsViewModel extends Notifier<SettingsState> {
     }
     state = state.copyWith(saving: true, clearError: true);
     try {
-      final saved = await ref.read(adminRepositoryProvider).saveSettingsApi(settings);
+      final saved = await ref
+          .read(adminStoreSettingsRepositoryProvider)
+          .save(settings);
       state = state.copyWith(settings: saved, saving: false);
     } catch (error) {
       state = state.copyWith(saving: false, errorMessage: '$error');
